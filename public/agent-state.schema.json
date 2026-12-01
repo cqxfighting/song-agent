@@ -1,0 +1,202 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://song-agent.openagenticweb.org/agent-state.schema.json",
+  "title": "SongAgentState",
+  "description": "Persistent multi-round state machine schema for Song Agent, an Open Agentic Web diminishing-returns and rest arbiter.",
+  "type": "object",
+  "required": [
+    "schemaVersion",
+    "sessionId",
+    "goal",
+    "subtasks",
+    "effortCurve",
+    "rounds",
+    "overrides",
+    "calibration",
+    "trace"
+  ],
+  "properties": {
+    "schemaVersion": {
+      "type": "string",
+      "const": "1.0.0"
+    },
+    "sessionId": {
+      "type": "string",
+      "minLength": 1
+    },
+    "goal": {
+      "type": "object",
+      "required": ["title", "horizonDays", "createdAt"],
+      "properties": {
+        "title": { "type": "string", "minLength": 1 },
+        "horizonDays": { "type": "integer", "minimum": 1, "maximum": 365 },
+        "createdAt": { "type": "string", "format": "date-time" }
+      },
+      "additionalProperties": false
+    },
+    "subtasks": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": ["id", "title", "targetPhase", "effortCapHours", "status"],
+        "properties": {
+          "id": { "type": "string" },
+          "title": { "type": "string" },
+          "targetPhase": { "type": "integer", "minimum": 1 },
+          "effortCapHours": { "type": "number", "minimum": 0.25 },
+          "status": {
+            "type": "string",
+            "enum": ["pending", "active", "paused_for_rest", "completed"]
+          }
+        },
+        "additionalProperties": false
+      }
+    },
+    "effortCurve": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": ["round", "plannedIntensity", "expectedYield", "stopThreshold"],
+        "properties": {
+          "round": { "type": "integer", "minimum": 1 },
+          "plannedIntensity": { "type": "number", "minimum": 0, "maximum": 100 },
+          "expectedYield": { "type": "number", "minimum": 0, "maximum": 100 },
+          "stopThreshold": { "type": "number", "minimum": 0, "maximum": 100 }
+        },
+        "additionalProperties": false
+      }
+    },
+    "rounds": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": [
+          "roundIndex",
+          "timestamp",
+          "telemetry",
+          "analysis",
+          "verdict",
+          "confidence",
+          "reasons",
+          "nextStepPrescription"
+        ],
+        "properties": {
+          "roundIndex": { "type": "integer", "minimum": 1 },
+          "timestamp": { "type": "string", "format": "date-time" },
+          "telemetry": {
+            "type": "object",
+            "required": ["hoursWorked", "tensionLevel", "qualityGain", "sleepHours"],
+            "properties": {
+              "hoursWorked": { "type": "number", "minimum": 0, "maximum": 24 },
+              "tensionLevel": { "type": "number", "minimum": 1, "maximum": 10 },
+              "qualityGain": { "type": "number", "minimum": -50, "maximum": 100 },
+              "sleepHours": { "type": "number", "minimum": 0, "maximum": 16 }
+            },
+            "additionalProperties": false
+          },
+          "analysis": {
+            "type": "object",
+            "required": ["marginalYield", "tensionIndex", "recoveryDebt", "effortYieldRatio"],
+            "properties": {
+              "marginalYield": { "type": "number" },
+              "tensionIndex": { "type": "number", "minimum": 0, "maximum": 100 },
+              "recoveryDebt": { "type": "number", "minimum": 0, "maximum": 100 },
+              "effortYieldRatio": { "type": "number" }
+            },
+            "additionalProperties": false
+          },
+          "verdict": {
+            "type": "string",
+            "enum": ["PUSH", "MAINTAIN", "EASE_OFF", "STOP_NOW"]
+          },
+          "confidence": {
+            "type": "number",
+            "minimum": 0,
+            "maximum": 1
+          },
+          "reasons": {
+            "type": "array",
+            "minItems": 1,
+            "items": { "type": "string" }
+          },
+          "nextStepPrescription": { "type": "string" },
+          "reflectionApplied": { "type": "boolean" },
+          "reflectionNote": { "type": "string" }
+        },
+        "additionalProperties": false
+      }
+    },
+    "overrides": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": [
+          "id",
+          "roundIndex",
+          "timestamp",
+          "agentVerdict",
+          "humanChoice",
+          "rationale"
+        ],
+        "properties": {
+          "id": { "type": "string" },
+          "roundIndex": { "type": "integer", "minimum": 1 },
+          "timestamp": { "type": "string", "format": "date-time" },
+          "agentVerdict": {
+            "type": "string",
+            "enum": ["PUSH", "MAINTAIN", "EASE_OFF", "STOP_NOW"]
+          },
+          "humanChoice": {
+            "type": "string",
+            "enum": ["PUSH", "MAINTAIN", "EASE_OFF", "STOP_NOW"]
+          },
+          "rationale": { "type": "string", "minLength": 1 }
+        },
+        "additionalProperties": false
+      }
+    },
+    "calibration": {
+      "type": "object",
+      "required": ["staminaBaseline", "interventionStrictness", "reflectionHistory"],
+      "properties": {
+        "staminaBaseline": { "type": "number", "minimum": 0.5, "maximum": 2.0 },
+        "interventionStrictness": { "type": "number", "minimum": 0.5, "maximum": 2.0 },
+        "reflectionHistory": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "required": ["roundIndex", "deltaStrictness", "observation"],
+            "properties": {
+              "roundIndex": { "type": "integer" },
+              "deltaStrictness": { "type": "number" },
+              "observation": { "type": "string" }
+            },
+            "additionalProperties": false
+          }
+        }
+      },
+      "additionalProperties": false
+    },
+    "trace": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": ["id", "timestamp", "step", "agent", "type", "summary"],
+        "properties": {
+          "id": { "type": "string" },
+          "timestamp": { "type": "string", "format": "date-time" },
+          "step": { "type": "integer", "minimum": 1 },
+          "agent": { "type": "string" },
+          "type": {
+            "type": "string",
+            "enum": ["Plan", "Delegate", "ToolCall", "ToolResult", "Consent", "Reflection", "Verdict", "Error"]
+          },
+          "summary": { "type": "string" },
+          "payload": { "type": "object" }
+        },
+        "additionalProperties": false
+      }
+    }
+  },
+  "additionalProperties": false
+}

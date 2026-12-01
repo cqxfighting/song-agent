@@ -1,0 +1,46 @@
+# Song Agent Portable Network Definition (HOCON Reference)
+# Resolved JSON artifact published at ./song_agent.network.json
+{
+  "metadata": {
+    "description": "Song Agent — Open Agentic Web diminishing-returns & rest arbiter",
+    "version": "1.0.0"
+  },
+  "llm_config": {
+    "model_name": "alibaba/qwen3.8-flash"
+  },
+  "max_steps": 12,
+  "tools": [
+    {
+      "name": "song_orchestrator",
+      "function": {
+        "description": "Front agent coordinating planning, reflection, and rest arbitration."
+      },
+      "instructions": "Coordinate effort_planner, reflection_auditor, and rest_arbiter under strict grounding and user consent rules.",
+      "tools": ["effort_planner", "reflection_auditor", "rest_arbiter"]
+    },
+    {
+      "name": "effort_planner",
+      "function": {
+        "description": "Generates bounded subtasks and tapered effort intensity curve."
+      },
+      "instructions": "Break user goal into bounded subtasks with rest thresholds.",
+      "tools": []
+    },
+    {
+      "name": "reflection_auditor",
+      "function": {
+        "description": "Recalibrates interventionStrictness based on prior human overrides."
+      },
+      "instructions": "Audit past overrides against subsequent telemetry outcomes.",
+      "tools": []
+    },
+    {
+      "name": "rest_arbiter",
+      "function": {
+        "description": "Evaluates telemetry and issues PUSH / MAINTAIN / EASE_OFF / STOP_NOW."
+      },
+      "instructions": "Compute marginal yield and recovery debt, then commit round verdict with user consent.",
+      "tools": []
+    }
+  ]
+}

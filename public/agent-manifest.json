@@ -1,0 +1,87 @@
+{
+  "brand": "Song Agent — Diminishing-Returns & Rest Arbiter",
+  "spec_profile": "worldwide-agentic-web-mvp-0.3",
+  "networks": [
+    {
+      "name": "song_agent",
+      "front_man": "song_orchestrator",
+      "hocon": "./song_agent.network.json",
+      "source_hocon": "./song_agent.hocon",
+      "description": "A multi-agent web application that plans effort curves, evaluates diminishing marginal returns via site tools, reflects on human overrides, and tells users when to stop pushing.",
+      "tags": [
+        "agentified-website",
+        "wellbeing-arbiter",
+        "reflection-loop",
+        "open-agentic-web"
+      ],
+      "sample_queries": [
+        "Decompose my goal 'Deliver a 10-minute keynote speech in 14 days' into a tapered effort curve.",
+        "Evaluate round telemetry: 6.5 hours worked, tension 8/10, quality gain +2%, sleep 5.5 hours.",
+        "Audit my previous override where I pushed through fatigue and recalibrate strictness."
+      ]
+    }
+  ],
+  "llm_router": {
+    "base_url": "https://api.otari.ai/api/v1",
+    "mock": true,
+    "byok_router": "https://api.otari.ai/api/v1",
+    "supported_providers": [
+      { "id": "deterministic", "label": "Built-in Deterministic Engine (Zero Key)", "base_url": "local://deterministic" },
+      { "id": "otari", "label": "Mozilla Otari", "base_url": "https://api.otari.ai/api/v1", "default_model": "alibaba/qwen3.8-flash" },
+      { "id": "openai", "label": "OpenAI", "base_url": "https://api.openai.com/v1", "default_model": "gpt-4o-mini" },
+      { "id": "openrouter", "label": "OpenRouter", "base_url": "https://openrouter.ai/api/v1", "default_model": "openai/gpt-4o-mini" },
+      { "id": "ollama", "label": "Local Ollama", "base_url": "http://localhost:11434/v1", "default_model": "qwen2.5:7b" }
+    ]
+  },
+  "allowed_peers": [],
+  "peer_policy": {
+    "mode": "consent-first",
+    "deny_origins": [],
+    "note": "External peer agent-manifest.json inspections require explicit visitor consent and rely on browser CORS."
+  },
+  "agent_mcp": {
+    "protocol": "nsdeploy-agent-mcp/v1",
+    "network": "song_agent",
+    "front_man": "song_orchestrator",
+    "available": false,
+    "reason": "Static client-side Open Agentic Web bundle; all state and inference run directly in the visitor's browser."
+  },
+  "theme": {
+    "primary": "#7fb8a4",
+    "accent": "#c9b37e"
+  },
+  "linking": {
+    "protocol": "nsdeploy-link/v1",
+    "exports": [
+      {
+        "network": "song_agent",
+        "front_man": "song_orchestrator",
+        "aliases": ["song_agent", "song_orchestrator", "rest_arbiter"],
+        "url": "song_agent"
+      }
+    ],
+    "imports": [],
+    "link_updates": {
+      "mode": "browser-local"
+    }
+  },
+  "deployment": {
+    "mode": "static",
+    "self_contained_runtime": true,
+    "browser_mock": true,
+    "direct_byok": true,
+    "direct_mcp_requires_cors": true,
+    "public_mcp_facade": false
+  },
+  "actions": {
+    "version": 1,
+    "module": "./site-actions.js",
+    "agentTools": [
+      "read_agent_state",
+      "analyze_effort_telemetry",
+      "check_external_peer_manifest",
+      "commit_round_decision",
+      "record_user_override"
+    ]
+  }
+}

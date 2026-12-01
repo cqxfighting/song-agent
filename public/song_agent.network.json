@@ -1,0 +1,104 @@
+{
+  "metadata": {
+    "description": "Song Agent multi-agent network: plans tapered effort curves, detects diminishing marginal returns, reflects on human overrides, and arbitrates when to stop working.",
+    "author": "Song Agent Team",
+    "version": "1.0.0",
+    "schema": "./agent-state.schema.json",
+    "sample_queries": [
+      "Plan a 14-day practice schedule with built-in rest thresholds.",
+      "Should I keep working after 7 hours at tension 8/10 with only +2% quality gain?",
+      "Reflect on my override from the last round and update my burnout threshold."
+    ]
+  },
+  "llm_config": {
+    "model_name": "alibaba/qwen3.8-flash"
+  },
+  "max_steps": 12,
+  "cruse": {
+    "version": 1
+  },
+  "commondefs": {
+    "replacement_strings": {
+      "grounding_rules": "Base every verdict strictly on website_read_agent_state and website_analyze_effort_telemetry outputs. Never fabricate telemetry numbers. Always explain why continuing effort would increase or harm marginal yield.",
+      "consent_rules": "Write actions (website_commit_round_decision, website_record_user_override) and external peer inspections (website_check_external_peer_manifest) MUST pause for explicit browser user consent before execution."
+    }
+  },
+  "tools": [
+    {
+      "name": "song_orchestrator",
+      "function": {
+        "description": "Front agent that coordinates goal decomposition, telemetry evaluation, human-override reflection, and final stop/continue arbitration.",
+        "parameters": {
+          "type": "object",
+          "properties": {
+            "request": {
+              "type": "string",
+              "description": "User goal or round telemetry update in plain language."
+            }
+          },
+          "required": ["request"]
+        }
+      },
+      "instructions": "You are Song Orchestrator, the front agent of Song Agent. Your thesis is that most productivity agents push users to do more, whereas you protect quality by detecting when effort turns into diminishing returns. Delegate planning to effort_planner, override auditing to reflection_auditor when overrides exist, and final pacing to rest_arbiter. {grounding_rules} {consent_rules}",
+      "tools": [
+        "effort_planner",
+        "reflection_auditor",
+        "rest_arbiter",
+        "website_read_agent_state",
+        "website_check_external_peer_manifest"
+      ]
+    },
+    {
+      "name": "effort_planner",
+      "function": {
+        "description": "Breaks a goal into bounded subtasks and computes a tapered effort-intensity curve with explicit stop thresholds.",
+        "parameters": {
+          "type": "object",
+          "properties": {
+            "goal": { "type": "string" },
+            "horizonDays": { "type": "integer" }
+          },
+          "required": ["goal", "horizonDays"]
+        }
+      },
+      "instructions": "Decompose the user's goal into 4-5 bounded subtasks and generate a tapered effort intensity curve where planned intensity never promotes unsustainable burnout.",
+      "tools": ["website_read_agent_state"]
+    },
+    {
+      "name": "reflection_auditor",
+      "function": {
+        "description": "Audits previous human overrides against subsequent round outcomes and recalibrates interventionStrictness.",
+        "parameters": {
+          "type": "object",
+          "properties": {
+            "roundIndex": { "type": "integer" }
+          },
+          "required": ["roundIndex"]
+        }
+      },
+      "instructions": "Compare the user's prior override choice with actual subsequent qualityGain and tensionLevel. If pushing despite a STOP_NOW warning degraded yield or spiked tension, tighten interventionStrictness; if it produced healthy gain without tension spikes, relax strictness slightly.",
+      "tools": ["website_read_agent_state"]
+    },
+    {
+      "name": "rest_arbiter",
+      "function": {
+        "description": "Calls website_analyze_effort_telemetry, issues PUSH / MAINTAIN / EASE_OFF / STOP_NOW with explainable reasons, and commits the round decision.",
+        "parameters": {
+          "type": "object",
+          "properties": {
+            "hoursWorked": { "type": "number" },
+            "tensionLevel": { "type": "number" },
+            "qualityGain": { "type": "number" },
+            "sleepHours": { "type": "number" }
+          },
+          "required": ["hoursWorked", "tensionLevel", "qualityGain", "sleepHours"]
+        }
+      },
+      "instructions": "Invoke website_analyze_effort_telemetry first, synthesize 2-3 clear numeric reasons explaining marginal yield vs. recovery debt, and persist the verdict via website_commit_round_decision after user consent.",
+      "tools": [
+        "website_analyze_effort_telemetry",
+        "website_commit_round_decision"
+      ]
+    }
+  ]
+}
